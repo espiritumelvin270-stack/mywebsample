@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A-TRACKER - Register</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .name-guide {
+            font-size: 11px;
+            color: #666;
+            text-align: left;
+            width: 90%;
+            margin: -8px auto 10px auto;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .masterlist-note {
+            font-size: 10px;
+            color: #d9534f;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .input-group {
+            text-align: left;
+            width: 100%;
+        }
+
+        .input-group h5 {
+            margin-bottom: 5px;
+        }
+
+        .input-group input {
+            margin-bottom: 5px;
+        }
+
+        .helper-text {
+            font-size: 10px;
+            color: #555;
+            margin: 5px 0 15px 5px;
+            line-height: 1.2;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <h2>REGISTRATION FORM</h2>
+        <p class="masterlist-note">*Only students in the official masterlist can register.</p>
+        
+        <div class="input-group">
+            <h5>Full Name</h5>
+            <input type="text" id="reg-firstname" placeholder="First Name">
+            <input type="text" id="reg-lastname" placeholder="Last Name">
+            <p class="helper-text">
+                <i>Dapat tugma sa Masterlist: <b>Pangalan at Apelyido</b></i>
+            </p>
+        </div>
+
+        <input type="text" id="reg-id" placeholder="STUDENT ID (e.g. 2024-0001)">
+        
+        <select id="reg-course">
+            <option value="" disabled selected>Select Department</option>
+            <option value="ACT">ACT</option>
+            <option value="BSIT">BSIT</option>
+        </select>
+        
+        <div class="sensor-box" style="padding: 20px; border: 1px dashed #ccc; margin: 15px 0;">
+            <p style="font-size: 12px;">FINGERPRINT SENSOR</p>
+            <small>Scan finger to link</small>
+        </div>
+
+        <button onclick="validateAndSave()">REGISTER STUDENT</button>
+        <button onclick="window.location.href='index.html'" style="background: #888; color: white;">BACK</button>
+    </div>
+
+    <script>
+        // Official Masterlist
+        const OFFICIAL_MASTERLIST = 
+        [
+            { id: "0724-0638", name: "Baby Ann O. Almoradie", course: "ACT" },
+            { id: "0724-0652", name: "Kristen D. Balgos", course: "ACT" },
+            { id: "0823-0437", name: "Princess mie mie A. Bolano", course: "ACT" },
+            { id: "0624-0573", name: "Kristel Rosse D. De Lion", course: "ACT" },
+            { id: "0824-0730", name: "Marlene Joy V. Eyuli", course: "ACT" },
+            { id: "0624-0553", name: "Melvin D. Espiritu", course: "ACT" },
+            { id: "0624-0538", name: "Jayve F. Gayo", course: "ACT" },
+            { id: "0524-0525", name: "Mark Gil B. Kasilag", course: "ACT" },
+            { id: "0824-0726", name: "Ruel J. Marbilla", course: "ACT" },
+            { id: "0824-0743", name: "Kenneth J. Ramero", course: "ACT" },
+            { id: "0824-0706", name: "Jan Mark B. Villar", course: "ACT" },
+            { id: "0624-0587", name: "daryl A. Bares", course: "ACT" },
+            { id: "0724-0615", name: "Jhon Nino V. Canaveral", course: "ACT" },
+            { id: "0624-0591", name: "John Paul B. Cordial", course: "ACT" },
+            { id: "0624-0591", name: "Kennith M. Esparas", course: "ACT" },
+            { id: "0824-0737", name: "Ma. Fernanda N. Gonzales", course: "ACT" },
+            { id: "0624-0747", name: "Jhoanna P. Hernnadez", course: "ACT" },
+            { id: "0824-0747", name: "Leslie D. Ibatuan", course: "ACT" },
+            { id: "0724-0635", name: "Allyson T. Indenible", course: "ACT" },
+            { id: "0624-0534", name: "Jimmalyn B. Mesa", course: "ACT" },
+            { id: "0724-0666", name: "Ryza P. Opena", course: "ACT" },
+            { id: "0724-0617", name: "Jenelyn I. Parale", course: "ACT" },
+            { id: "0624-0542", name: "Nica D. Pertiz", course: "ACT" },
+            { id: "0624-0542", name: "Diana Rose A. Soler", course: "ACT" },
+            { id: "0624-0549", name: "Raizza v. Villanueva", course: "ACT" }
+            
+        ];
+
+        function validateAndSave() {
+            const firstName = document.getElementById('reg-firstname').value.trim();
+            const lastName = document.getElementById('reg-lastname').value.trim();
+            const idInput = document.getElementById('reg-id').value.trim();
+            const courseInput = document.getElementById('reg-course').value;
+
+            // Pagsamahin ang pangalan para i-compare sa Masterlist
+            const fullNameInput = `${firstName} ${lastName}`.toLowerCase();
+
+            if (!firstName || !lastName || !idInput || !courseInput) {
+                alert("Please fill up all fields!");
+                return;
+            }
+
+            // 1. Check kung nasa Masterlist ang ID at Name
+            const studentInMasterlist = OFFICIAL_MASTERLIST.find(s => 
+                s.id === idInput && 
+                s.name.toLowerCase().includes(firstName.toLowerCase()) && 
+                s.name.toLowerCase().includes(lastName.toLowerCase())
+            );
+
+            if (!studentInMasterlist) {
+                alert("ACCESS DENIED: Your details are not in the official masterlist.");
+                return;
+            }
+
+            // 2. Check kung registered na sa localStorage
+            let registeredUsers = JSON.parse(localStorage.getItem('studentDB')) || [];
+            if (registeredUsers.some(u => u.id === idInput)) {
+                alert("This ID is already registered in the system!");
+                return;
+            }
+
+            // 3. Save to System Database
+            const newUser = {
+                name: studentInMasterlist.name,
+                id: idInput,
+                course: courseInput,
+                regDate: new Date().toLocaleDateString()
+            };
+
+            registeredUsers.push(newUser);
+            localStorage.setItem('studentDB', JSON.stringify(registeredUsers));
+
+            alert("Registration Successful! You can now log in.");
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

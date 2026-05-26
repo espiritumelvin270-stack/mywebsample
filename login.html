@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>A-TRACKER - Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="phone-container">
+        <h2>A-TRACKER LOGIN</h2>
+        <div class="sensor-box" onclick="processScan()">
+            <p>CLICK TO SIMULATE</p>
+            <b>FINGERPRINT SENSOR</b>
+        </div>
+        <p id="status-display" style="font-weight: bold; color: #28a745;"></p>
+        <button onclick="window.location.href='attendance.html'" style="background: #444;">VIEW ALL RECORDS</button>
+        <button onclick="window.location.href='index.html'" style="background: #888;">BACK</button>
+    </div>
+
+    <script>
+        function processScan() {
+            const idInput = prompt("Sensor Detecting... Enter Student ID:");
+            if (!idInput) return;
+
+            // 1. Kunin ang listahan ng mga REGISTERED users
+            let registeredUsers = JSON.parse(localStorage.getItem('studentDB')) || [];
+            
+            // 2. Hanapin kung registered ang ID na in-enter
+            const student = registeredUsers.find(u => u.id === idInput);
+
+            if (!student) {
+                alert("ACCESS DENIED: ID not registered. Please register first.");
+                return;
+            }
+
+            // 3. Attendance Logic (Saving the Record)
+            let history = JSON.parse(localStorage.getItem('attendanceHistory')) || [];
+            const now = new Date();
+            const dateStr = now.toLocaleDateString(); // Halimbawa: 4/27/2026
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            // Check kung may "Time In" na siya ngayong araw na wala pang "Time Out"
+            let todayRecord = history.find(r => r.id === idInput && r.date === dateStr && r.timeOut === "---");
+
+            if (!todayRecord) {
+                // ACTION: TIME IN
+                const newEntry = {
+                    id: student.id,
+                    name: student.name,
+                    course: student.course,
+                    date: dateStr,
+                    timeIn: timeStr,
+                    timeOut: "---"
+                };
+                history.push(newEntry);
+                document.getElementById('status-display').innerText = "WELCOME, " + student.name + "! (IN: " + timeStr + ")";
+            } else {
+                // ACTION: TIME OUT
+                todayRecord.timeOut = timeStr;
+                document.getElementById('status-display').innerText = "GOODBYE, " + student.name + "! (OUT: " + timeStr + ")";
+            }
+
+            // 4. I-save ang updated history sa localStorage
+            localStorage.setItem('attendanceHistory', JSON.stringify(history));
+        }
+    </script>
+</body>
+</html>
